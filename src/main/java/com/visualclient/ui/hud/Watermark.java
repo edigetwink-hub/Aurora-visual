@@ -14,7 +14,7 @@ public class Watermark {
     public static void init() {
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
-                Identifier.fromNamespaceAndPath(VisualClient.MOD_ID, "watermark"),
+                Identifier.of(VisualClient.MOD_ID, "watermark"),
                 (ctx, tickCounter) -> render(ctx)
         );
     }

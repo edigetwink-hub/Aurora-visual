@@ -1,17 +1,20 @@
 package com.visualclient.ui.hud;
 
+import com.visualclient.VisualClient;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class Watermark {
     public static void init() {
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath(VisualClient.MOD_ID, "watermark"),
                 (ctx, tickCounter) -> render(ctx)
         );
     }

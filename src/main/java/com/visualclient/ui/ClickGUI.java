@@ -3,6 +3,7 @@ package com.visualclient.ui;
 import com.visualclient.core.Module;
 import com.visualclient.core.ModuleManager;
 import com.visualclient.core.ThemeManager;
+import com.visualclient.render.Render2D;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -28,26 +29,44 @@ public class ClickGUI extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x66000000);
+        // ПРИНУДИТЕЛЬНО СКРЫВАЕМ ВАНИЛЬНЫЙ ХУД
+        MinecraftClient.getInstance().options.hudHidden = true;
 
-        int themeX = 20;
+        // Затемняем фон игры (Эффект Glass)
+        ctx.fill(0, 0, width, height, 0x99000000);
+
+        // Отрисовка заголовка (логотипа)
         ctx.drawText(textRenderer, "Aurora Visual", 20, 20, ThemeManager.getAccentColor(), true);
 
+        // Отрисовка кнопок тем (Blur, Glass, Dark)
+        int themeX = 20;
         for (ThemeManager.Theme theme : ThemeManager.Theme.values()) {
             boolean hovered = mouseX >= themeX && mouseX <= themeX + themeButtonWidth && mouseY >= 35 && mouseY <= 35 + themeButtonHeight;
             int bgColor = ThemeManager.getTheme() == theme ? ThemeManager.getAccentColor() : (hovered ? 0xFF333333 : 0xFF1A1A1A);
-
-            ctx.fill(themeX, 35, themeX + themeButtonWidth, 35 + themeButtonHeight, bgColor);
+            
+            // Делаем кнопки тем скругленными
+            Render2D.drawRoundedRect(ctx, themeX, 35, themeButtonWidth, themeButtonHeight, 4, bgColor);
             ctx.drawCenteredTextWithShadow(textRenderer, theme.name(), themeX + themeButtonWidth / 2, 39, 0xFFFFFFFF);
-
+            
             themeX += themeButtonWidth + 5;
         }
 
+        // Отрисовка панелей модулей
         for (Panel panel : panels) {
             panel.render(ctx, mouseX, mouseY);
         }
-
+        
+        // Кастомный курсор (кружок вместо стрелочки)
+        Render2D.drawRoundedRect(ctx, mouseX - 3, mouseY - 3, 6, 6, 3, ThemeManager.getAccentColor());
+        
         ctx.drawText(textRenderer, "Right Shift - закрыть", 20, height - 20, 0xFFAAAAAA, true);
+    }
+
+    @Override
+    public void removed() {
+        // ВОЗВРАЩАЕМ ВАНИЛЬНЫЙ ХУД, КОГДА МЕНЮ ЗАКРЫВАЕТСЯ
+        MinecraftClient.getInstance().options.hudHidden = false;
+        super.removed();
     }
 
     @Override
@@ -89,27 +108,33 @@ public class ClickGUI extends Screen {
 
             int height = headerHeight + (modules.size() * buttonHeight) + 5;
 
-            ctx.fill(x, y, x + width, y + height, ThemeManager.getBackgroundColor());
-            ctx.fill(x, y, x + width, y + headerHeight, ThemeManager.getAccentColor());
-
-            ctx.drawText(MinecraftClient.getInstance().textRenderer,
-                    category.name(), x + 5, y + 6, 0xFFFFFFFF, true);
+            // Отрисовка фона панели со скруглением
+            Render2D.drawRoundedRect(ctx, x, y, width, height, 6, ThemeManager.getBackgroundColor());
+            
+            // Отрисовка заголовка панели
+            Render2D.drawRoundedRect(ctx, x, y, width, headerHeight, 6, ThemeManager.getAccentColor());
+            // Закрашиваем нижние углы заголовка, чтобы они не были круглыми
+            ctx.fill(x, y + headerHeight - 6, x + width, y + headerHeight, ThemeManager.getAccentColor());
+            
+            ctx.drawText(MinecraftClient.getInstance().textRenderer, 
+                    category.name(), x + 8, y + 6, 0xFFFFFFFF, true);
 
             int currentY = y + headerHeight + 2;
 
             for (Module module : modules) {
                 boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= currentY && mouseY <= currentY + buttonHeight;
+                
                 if (hovered) {
-                    ctx.fill(x + 2, currentY, x + width - 2, currentY + buttonHeight, 0x33FFFFFF);
+                    Render2D.drawRoundedRect(ctx, x + 2, currentY, width - 4, buttonHeight, 4, 0x33FFFFFF);
                 }
 
                 int textColor = module.isEnabled() ? ThemeManager.getAccentColor() : ThemeManager.getTextColor();
+                ctx.drawText(MinecraftClient.getInstance().textRenderer, 
+                        module.getName(), x + 10, currentY + 5, textColor, true);
 
-                ctx.drawText(MinecraftClient.getInstance().textRenderer,
-                        module.getName(), x + 8, currentY + 5, textColor, true);
-
+                // Индикатор включения (тоже скругленный)
                 if (module.isEnabled()) {
-                    ctx.fill(x + width - 12, currentY + 6, x + width - 6, currentY + 12, ThemeManager.getAccentColor());
+                    Render2D.drawRoundedRect(ctx, x + width - 14, currentY + 6, 8, 6, 3, ThemeManager.getAccentColor());
                 }
 
                 currentY += buttonHeight;

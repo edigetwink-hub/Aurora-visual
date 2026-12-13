@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "auroraclient",
+  "version": "${version}",
+  "name": "Aurora client",
+  "description": "Minimal visual client foundation.",
+  "authors": ["Edige"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.visualclient.VisualClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

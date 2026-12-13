@@ -27,7 +27,7 @@ public class VisualClient implements ClientModInitializer {
 
         Watermark.init();
 
-        KeyBinding.Category category = KeyBinding.Category.register(
+        KeyBinding.Category category = KeyBinding.Category.create(
                 Identifier.of(MOD_ID, "main")
         );
 

@@ -3,6 +3,8 @@ package com.visualclient;
 import com.visualclient.core.ModuleManager;
 import com.visualclient.ui.ClickGUI;
 import com.visualclient.ui.hud.ArrayListHud;
+import com.visualclient.ui.hud.KeybindsHud;
+import com.visualclient.ui.hud.TargetHUD;
 import com.visualclient.ui.hud.Watermark;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -23,12 +25,13 @@ public class VisualClient implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Aurora Visual initializing...");
 
-        // Загружаем модули
         ModuleManager.init();
-
-        // Инициализируем HUD
+        
+        // Подключаем все HUD
         Watermark.init();
         ArrayListHud.init(); 
+        KeybindsHud.init();
+        TargetHUD.init();
 
         KeyBinding.Category category = KeyBinding.Category.create(
                 Identifier.of(MOD_ID, "main")

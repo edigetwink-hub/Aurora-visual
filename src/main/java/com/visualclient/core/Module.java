@@ -1,14 +1,15 @@
 package com.visualclient.core;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class Module {
-    public enum Category {
-        RENDER, PLAYER, WORLD, MISC
-    }
+    public enum Category { RENDER, PLAYER, WORLD, MISC }
 
     private final String name;
     private final Category category;
     private boolean enabled;
-    private int keyBind = 0; // 0 = не назначена
+    private final List<Setting<?>> settings = new ArrayList<>();
 
     public Module(String name, Category category) {
         this.name = name;
@@ -18,8 +19,7 @@ public abstract class Module {
     public String getName() { return name; }
     public Category getCategory() { return category; }
     public boolean isEnabled() { return enabled; }
-    public int getKeyBind() { return keyBind; }
-    public void setKeyBind(int key) { this.keyBind = key; }
+    public List<Setting<?>> getSettings() { return settings; }
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -27,7 +27,10 @@ public abstract class Module {
     }
 
     public void toggle() { setEnabled(!enabled); }
+    
+    protected void addSetting(Setting<?> setting) { settings.add(setting); }
 
     public void onEnable() {}
     public void onDisable() {}
+    public void onTick() {}
 }

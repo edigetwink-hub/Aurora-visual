@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 
@@ -21,7 +22,7 @@ public class Watermark {
     }
 
     private static void render(DrawContext ctx) {
-        // Правильный порядок аргументов для 1.21.11: texture, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight
-        ctx.drawTexture(LOGO, 10, 10, 64, 64, 0, 0, 64, 64, 512, 512);
+        // Добавили RenderPipelines.GUI_TEXTURED первым аргументом
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, 10, 10, 0.0f, 0.0f, 64, 64, 512, 512);
     }
 }

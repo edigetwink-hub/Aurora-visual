@@ -14,7 +14,6 @@ public class ModuleManager {
         modules.add(new Zoom());
         modules.add(new ChinaHat());
         
-        // Пустышки для вида
         modules.add(new Module("Tracers", Module.Category.RENDER) {});
         modules.add(new Module("ViewModel", Module.Category.PLAYER) {});
         modules.add(new Module("FreeLook", Module.Category.MISC) {});

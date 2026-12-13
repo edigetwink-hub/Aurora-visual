@@ -18,14 +18,16 @@ public class Ambience extends Module {
     public void onTick() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world != null) {
-            // Время
             String time = timeSetting.getValue();
-            if (time.equals("Day")) mc.world.setTimeOfDay(1000);
-            else if (time.equals("Noon")) mc.world.setTimeOfDay(6000);
-            else if (time.equals("Night")) mc.world.setTimeOfDay(13000);
-            else if (time.equals("Midnight")) mc.world.setTimeOfDay(18000);
+            long timeToSet = 1000L;
+            if (time.equals("Day")) timeToSet = 1000L;
+            else if (time.equals("Noon")) timeToSet = 6000L;
+            else if (time.equals("Night")) timeToSet = 13000L;
+            else if (time.equals("Midnight")) timeToSet = 18000L;
+            
+            // Правильный метод для 1.21.11
+            mc.world.getLevelProperties().setTimeOfDay(timeToSet);
 
-            // Погода
             String weather = weatherSetting.getValue();
             if (weather.equals("Rain")) {
                 mc.world.setRainGradient(1.0f);

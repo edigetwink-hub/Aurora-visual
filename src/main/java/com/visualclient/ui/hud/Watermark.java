@@ -2,6 +2,7 @@ package com.visualclient.ui.hud;
 
 import com.visualclient.VisualClient;
 import com.visualclient.core.ThemeManager;
+import com.visualclient.render.Render2D;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -26,28 +27,32 @@ public class Watermark {
 
         int x = 10;
         int y = 10;
-        int width = 180;
-        int height = 30;
+        int width = 170;
+        int height = 32;
 
-        // Фон
-        ctx.fill(x, y, x + width, y + height, ThemeManager.getBackgroundColor());
-        ctx.fill(x, y, x + 3, y + height, ThemeManager.getAccentColor()); // Полоска
+        // Отрисовка фона Watermark со скруглением
+        Render2D.drawRoundedRect(ctx, x, y, width, height, 6, ThemeManager.getBackgroundColor());
+        
+        // Акцентная полоска слева
+        ctx.fill(x, y + 6, x + 3, y + height - 6, ThemeManager.getAccentColor()); 
 
-        // Текст: Название
-        ctx.drawText(mc.textRenderer, "Aurora Visual", x + 8, y + 5, ThemeManager.getTextColor(), true);
-        ctx.drawText(mc.textRenderer, "Premium Client", x + 8, y + 15, ThemeManager.getAccentColor(), true);
+        // Текст
+        ctx.drawText(mc.textRenderer, "Aurora Visual", x + 10, y + 6, ThemeManager.getTextColor(), true);
+        ctx.drawText(mc.textRenderer, "Premium Client", x + 10, y + 16, ThemeManager.getAccentColor(), true);
 
-        // Инфа (FPS, Пинг, Координаты)
+        // FPS и Пинг
         String fps = mc.getCurrentFps() + " FPS";
         int ping = 0;
-        if (mc.getNetworkHandler() != null && mc.player != null && mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid()) != null) {
+        if (mc.getNetworkHandler() != null && mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid()) != null) {
             ping = mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid()).getLatency();
         }
         String pingStr = ping + " ms";
-        String xyz = String.format("XYZ: %.1f, %.1f, %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
+        
+        ctx.drawText(mc.textRenderer, fps, x + 85, y + 6, 0xFFAAAAAA, true);
+        ctx.drawText(mc.textRenderer, pingStr, x + 130, y + 6, 0xFFAAAAAA, true);
 
-        ctx.drawText(mc.textRenderer, fps, x + 90, y + 5, 0xFFAAAAAA, true);
-        ctx.drawText(mc.textRenderer, pingStr, x + 140, y + 5, 0xFFAAAAAA, true);
-        ctx.drawText(mc.textRenderer, xyz, x + 90, y + 15, 0xFFAAAAAA, true);
+        // Координаты
+        String xyz = String.format("XYZ: %.1f, %.1f, %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
+        ctx.drawText(mc.textRenderer, xyz, x + 85, y + 16, 0xFFAAAAAA, true);
     }
 }

@@ -46,15 +46,16 @@ public class VisualClient implements ClientModInitializer {
                 else client.setScreen(null); 
             }
 
-            // Обработка биндов
+            // ИСПРАВЛЕНО: Используем client.getWindow() вместо long
             if (client.currentScreen == null) {
-                long handle = client.getWindow().getHandle();
                 for (Module m : ModuleManager.modules) {
                     if (m.getKeyBind() != 0) {
-                        if (InputUtil.isKeyPressed(handle, m.getKeyBind())) {
-                            if (!m.isEnabled()) m.setEnabled(true); // Включаем при зажатии
+                        if (InputUtil.isKeyPressed(client.getWindow(), m.getKeyBind())) {
+                            if (!m.isEnabled()) m.setEnabled(true);
                         } else {
-                            if (m.isEnabled() && m.getName().equals("Zoom")) m.setEnabled(false); // Зум выключаем
+                            if (m.isEnabled() && (m.getName().equals("Zoom") || m.getName().equals("FreeLook"))) {
+                                m.setEnabled(false);
+                            }
                         }
                     }
                 }

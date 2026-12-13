@@ -8,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -47,9 +48,11 @@ public class ClickGUI extends Screen {
         return super.mouseClicked(click, doubled);
     }
 
+    // ИСПРАВЛЕНО: Новый метод keyPressed с использованием KeyInput
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        // Обработка бинда
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key(); // Получаем код нажатой клавиши
+        
         for (Panel panel : panels) {
             if (panel.isBinding) {
                 if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -62,7 +65,7 @@ public class ClickGUI extends Screen {
                 return true;
             }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
@@ -82,11 +85,10 @@ public class ClickGUI extends Screen {
         public void render(DrawContext ctx, int mouseX, int mouseY) {
             List<Module> modules = ModuleManager.modules.stream().filter(m -> m.getCategory() == category).toList();
             
-            // Считаем высоту с учетом раскрытых настроек
             height = 20;
             for (Module m : modules) {
                 height += 18;
-                if (m.isExpanded()) height += (m.getSettings().size() * 18) + 18;
+                if (m.isExpanded()) height += (m.getSettings().size() * 16) + 18;
             }
 
             com.visualclient.render.Render2D.drawRoundedRect(ctx, x, y, width, height, 6, ThemeManager.getBackgroundColor());
@@ -102,7 +104,6 @@ public class ClickGUI extends Screen {
                 int textColor = module.isEnabled() ? ThemeManager.getAccentColor() : ThemeManager.getTextColor();
                 ctx.drawText(MinecraftClient.getInstance().textRenderer, module.getName(), x + 8, currentY + 4, textColor, true);
                 
-                // Бинд
                 if (module.getKeyBind() != 0) {
                     String bind = GLFW.glfwGetKeyName(module.getKeyBind(), 0);
                     if (bind != null) ctx.drawText(MinecraftClient.getInstance().textRenderer, "[" + bind.toUpperCase() + "]", x + width - 25, currentY + 4, 0xFFAAAAAA, true);
@@ -110,15 +111,12 @@ public class ClickGUI extends Screen {
 
                 currentY += 18;
 
-                // Настройки (если раскрыт)
                 if (module.isExpanded()) {
                     for (Setting<?> s : module.getSettings()) {
-                        // Слайдеры и кнопки
                         String val = s.getValue() instanceof String ? (String) s.getValue() : String.format("%.2f", s.getValue());
                         ctx.drawText(MinecraftClient.getInstance().textRenderer, s.getName() + ": " + val, x + 15, currentY + 3, 0xFFAAAAAA, true);
                         currentY += 16;
                     }
-                    // Кнопка Bind
                     boolean bindHovered = mouseX >= x + 15 && mouseX <= x + 70 && mouseY >= currentY && mouseY <= currentY + 14;
                     com.visualclient.render.Render2D.drawRoundedRect(ctx, x + 15, currentY, 55, 14, 3, isBinding && bindingModule == module ? 0xFFFF5555 : (bindHovered ? 0xFF444444 : 0xFF222222));
                     ctx.drawText(MinecraftClient.getInstance().textRenderer, isBinding && bindingModule == module ? "..." : "Bind", x + 26, currentY + 3, 0xFFFFFFFF, true);
@@ -136,15 +134,14 @@ public class ClickGUI extends Screen {
 
             for (Module module : modules) {
                 if (mouseX >= x && mouseX <= x + width && mouseY >= currentY && mouseY <= currentY + 16) {
-                    if (button == 0) { module.toggle(); return true; } // ЛКМ - вкл/выкл
-                    if (button == 1) { module.setExpanded(!module.isExpanded()); return true; } // ПКМ - настройки
+                    if (button == 0) { module.toggle(); return true; } 
+                    if (button == 1) { module.setExpanded(!module.isExpanded()); return true; } 
                 }
                 currentY += 18;
 
                 if (module.isExpanded()) {
                     for (Setting<?> s : module.getSettings()) {
                         if (mouseX >= x + 15 && mouseX <= x + width - 5 && mouseY >= currentY && mouseY <= currentY + 16 && button == 0) {
-                            // Переключение строк (для Ambience)
                             if (s.getValue() instanceof String) {
                                 String v = (String) s.getValue();
                                 if (v.equals("Day")) ((Setting<String>)s).setValue("Night");
@@ -159,7 +156,6 @@ public class ClickGUI extends Screen {
                         }
                         currentY += 16;
                     }
-                    // Клик по кнопке Bind
                     if (mouseX >= x + 15 && mouseX <= x + 70 && mouseY >= currentY && mouseY <= currentY + 14 && button == 0) {
                         isBinding = true;
                         bindingModule = module;

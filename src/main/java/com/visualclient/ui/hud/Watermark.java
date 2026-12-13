@@ -10,7 +10,6 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class Watermark {
-    // Путь к нашей картинке (важно: auroraclient - это id из твоего fabric.mod.json)
     private static final Identifier LOGO = Identifier.of("auroraclient", "textures/gui/logo.png");
 
     public static void init() {
@@ -22,12 +21,7 @@ public class Watermark {
     }
 
     private static void render(DrawContext ctx) {
-        int x = 10;
-        int y = 10;
-        
-        // Рисуем картинку (x, y, u, v, ширина, высота, размер_картинки_X, размер_картинки_Y)
-        // Я поставил размер 64x64, чтобы не было слишком огромным.
-        // Если логос будет сплюснутым, поменяй 64 на 32 или наоборот.
-        ctx.drawTexture(LOGO, x, y, 0, 0, 64, 64, 512, 512);
+        // Правильный порядок аргументов для 1.21.11: texture, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight
+        ctx.drawTexture(LOGO, 10, 10, 64, 64, 0, 0, 64, 64, 512, 512);
     }
 }
